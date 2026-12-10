@@ -2,6 +2,8 @@ import api from './api'
 
 const claimApi = '/claims'
 
+// EMPLOYEE endpoints
+
 export function getMyClaims() {
   return api.get(`${claimApi}/claims-by-employee`)
 }
@@ -24,4 +26,22 @@ export function submitClaim(id) {
 
 export function reviseClaim(id) {
   return api.post(`${claimApi}/${id}/revise`)
+}
+
+// MANAGER endpoints
+
+export function getPendingClaims() {
+  return api.get(`${claimApi}/pending`)
+}
+
+export function approveClaim(id) {
+  return api.post(`${claimApi}/${id}/approve`)
+}
+
+export function rejectClaim(id, reason) {
+  return api.post(`${claimApi}/${id}/reject`,
+    {
+      reason,
+    }
+  )
 }

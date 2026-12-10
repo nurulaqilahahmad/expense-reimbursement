@@ -16,12 +16,15 @@
       temporary
     >
       <v-list>
-        <v-list-item prepend-icon="mdi-view-dashboard" title="My Claims" @click="goToMyClaims"></v-list-item>
+        <!-- EMPLOYEE -->
+        <v-list-item v-if="employee" prepend-icon="mdi-view-dashboard" title="My Claims" @click="goToMyClaims"></v-list-item>
+        <!-- MANAGER -->
+        <v-list-item v-if="manager" prepend-icon="mdi-view-dashboard" title="Pending Claims" @click="goToPendingClaims"></v-list-item>
       </v-list>
 
       <template v-slot:append>
         <div class="pa-2">
-          <v-btn block style="background-color: #E53935; color: white;" @click="keycloak.logout('/')">
+          <v-btn block style="background-color: #E53935; color: white;" @click="logout">
             Logout
           </v-btn>
         </div>
@@ -49,11 +52,24 @@
   const drawer = ref(false)
   const group = ref(null)
 
+  const employee = keycloak.hasResourceRole('EMPLOYEE', 'expense-reimbursement-api')
+  const manager = keycloak.hasResourceRole('MANAGER', 'expense-reimbursement-api')
+
   watch(group, () => {
     drawer.value = false
   })
 
   function goToMyClaims() {
     router.push('/claims')
+  }
+
+  function goToPendingClaims() {
+    router.push('/pending-claims')
+  }
+
+  function logout() {
+    const redirectUri = new URL(import.meta.env.BASE_URL, window.location.origin).href
+    console.log(redirectUri)
+    return keycloak.logout({ redirectUri })
   }
 </script>

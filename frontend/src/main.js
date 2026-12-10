@@ -18,10 +18,13 @@ keycloak
       return
     }
 
-//    console.log('Authenticated:', authenticated)
-//    console.log('Token:', keycloak.token)
-//    console.log('Token parsed:', keycloak.tokenParsed)
-//    console.log('User ID:', keycloak.subject)
+    console.log('Authenticated:', authenticated)
+    console.log('Token:', keycloak.token)
+    console.log('Token parsed:', keycloak.tokenParsed)
+    console.log('User ID:', keycloak.subject)
+    console.log('User roles:', keycloak.resourceAccess['expense-reimbursement-api'].roles)
+    console.log('User has employee role:', keycloak.hasResourceRole('EMPLOYEE', 'expense-reimbursement-api'))
+    console.log('User has manager role:', keycloak.hasResourceRole('MANAGER', 'expense-reimbursement-api'))
 
     const app = createApp(App)
 

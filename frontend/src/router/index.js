@@ -41,6 +41,14 @@ const router = createRouter({
           '@/views/employee/EditClaimView.vue'
         ),
     },
+    {
+          path: '/pending-claims',
+          name: 'pending-claims',
+          component: () =>
+            import(
+              '@/views/manager/PendingClaimsView.vue'
+            ),
+        },
   ],
 })
 
