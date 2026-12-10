@@ -1,0 +1,27 @@
+import api from './api'
+
+const claimApi = '/claims'
+
+export function getMyClaims() {
+  return api.get(`${claimApi}/claims-by-employee`)
+}
+
+export function getMyClaim(id) {
+  return api.get(`${claimApi}/claim-by-employee/${id}`)
+}
+
+export function createClaim(data) {
+  return api.post(claimApi, data)
+}
+
+export function updateClaim(id, data) {
+  return api.put(`${claimApi}/${id}`, data)
+}
+
+export function submitClaim(id) {
+  return api.post(`${claimApi}/${id}/submit`)
+}
+
+export function reviseClaim(id) {
+  return api.post(`${claimApi}/${id}/revise`)
+}
