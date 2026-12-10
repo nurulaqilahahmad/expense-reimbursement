@@ -34,6 +34,10 @@ export function getPendingClaims() {
   return api.get(`${claimApi}/pending`)
 }
 
+export function getPendingClaim(id) {
+  return api.get(`${claimApi}/pending/${id}`)
+}
+
 export function approveClaim(id) {
   return api.post(`${claimApi}/${id}/approve`)
 }

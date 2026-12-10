@@ -105,6 +105,12 @@ public class ExpenseClaimController {
         return ResponseEntity.ok(expenseClaimService.getPendingClaims());
     }
 
+    @PreAuthorize("hasRole('MANAGER')")
+    @GetMapping("/pending/{id}")
+    public ResponseEntity<ExpenseClaimResponse> getPendingClaim(@PathVariable UUID id) {
+        return ResponseEntity.ok(expenseClaimService.getPendingClaimById(id));
+    }
+
     // ===============================================================================================================
     // FINANCE endpoints
     // ===============================================================================================================

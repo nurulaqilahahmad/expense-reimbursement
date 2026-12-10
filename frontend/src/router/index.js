@@ -42,13 +42,21 @@ const router = createRouter({
         ),
     },
     {
-          path: '/pending-claims',
-          name: 'pending-claims',
-          component: () =>
-            import(
-              '@/views/manager/PendingClaimsView.vue'
-            ),
-        },
+      path: '/pending-claims',
+      name: 'pending-claims',
+      component: () =>
+        import(
+          '@/views/manager/PendingClaimsView.vue'
+        ),
+    },
+    {
+      path: '/review-claim/:id',
+      name: 'review-claim',
+      component: () =>
+        import(
+          '@/views/manager/ReviewClaimView.vue'
+        ),
+    },
   ],
 })
 

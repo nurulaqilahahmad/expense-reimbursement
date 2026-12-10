@@ -136,6 +136,17 @@ public class ExpenseClaimService {
     // MANAGER services
     // ===============================================================================================================
 
+    public ExpenseClaimResponse getPendingClaimById(UUID id) {
+
+        ExpenseClaim claim = expenseClaimRepository.findById(id).orElseThrow(() ->new ExpenseClaimNotFoundException(id));
+
+        if (claim.getStatus() != EnumExpenseClaimStatus.SUBMITTED) {
+            throw new InvalidExpenseClaimStateException("Claim is not pending review");
+        }
+
+        return ExpenseClaimMapper.toResponse(claim);
+    }
+
     public ExpenseClaimResponse approveClaim(UUID id) {
 
         ExpenseClaim claim = findClaimById(id);

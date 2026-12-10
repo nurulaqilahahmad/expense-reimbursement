@@ -27,7 +27,7 @@
 
           <tbody>
             <tr v-for="claim in claims" :key="claim.id">
-              <td>{{ claim.employeeUsername || '-' }}</td>
+              <td>{{ claim.employeeFullname || '-' }}</td>
               <td>{{ claim.title }}</td>
               <td>{{ formatDate(claim.submissionDate) }}</td>
               <td>RM {{ formatAmount(claim.totalAmount) }}</td>
@@ -84,7 +84,7 @@
   }
 
   function reviewClaim(id) {
-    router.push(`/manager/claims/${id}`)
+    router.push(`/review-claim/${id}`)
   }
 
   function formatAmount(amount) {
@@ -99,7 +99,7 @@
     if (!date) {
       return '-'
     }
-  
+
     return new Date(date)
       .toLocaleDateString()
   }
