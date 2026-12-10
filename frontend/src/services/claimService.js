@@ -28,6 +28,10 @@ export function reviseClaim(id) {
   return api.post(`${claimApi}/${id}/revise`)
 }
 
+export function deleteClaim(id) {
+  return api.delete(`${claimApi}/${id}`)
+}
+
 // MANAGER endpoints
 
 export function getPendingClaims() {

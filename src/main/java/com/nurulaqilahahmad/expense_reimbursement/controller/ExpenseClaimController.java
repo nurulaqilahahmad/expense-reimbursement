@@ -36,12 +36,6 @@ public class ExpenseClaimController {
         return ResponseEntity.ok(expenseClaimService.getClaimById(id));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteClaim(@PathVariable UUID id) {
-        expenseClaimService.deleteClaim(id);
-        return ResponseEntity.noContent().build();
-    }
-
     // ===============================================================================================================
     // EMPLOYEE endpoints
     // ===============================================================================================================
@@ -81,6 +75,13 @@ public class ExpenseClaimController {
     @PutMapping("/{id}")
     public ResponseEntity<ExpenseClaimResponse> updateClaim(@PathVariable UUID id, @Valid @RequestBody UpdateExpenseClaimRequest request, @AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(expenseClaimService.updateClaim(id, request, jwt.getSubject()));
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteClaim(@PathVariable UUID id) {
+        expenseClaimService.deleteClaim(id);
+        return ResponseEntity.noContent().build();
     }
 
     // ===============================================================================================================

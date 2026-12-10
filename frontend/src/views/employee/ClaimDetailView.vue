@@ -190,7 +190,7 @@
 <script setup>
   import { onMounted, ref, } from 'vue'
   import { useRoute, useRouter, } from 'vue-router'
-  import { getMyClaim, reviseClaim, submitClaim, } from '@/services/claimService'
+  import { getMyClaim, reviseClaim, submitClaim, deleteClaim, } from '@/services/claimService'
 
   const route = useRoute()
   const router = useRouter()
