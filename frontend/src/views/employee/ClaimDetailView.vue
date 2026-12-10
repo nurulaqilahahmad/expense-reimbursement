@@ -184,6 +184,17 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <v-snackbar v-model="snackbar" color="success" prepend-icon="$success" location="center"
+      text="Claim submitted successfully.">
+      <template v-slot:actions>
+        <v-btn variant="tonal"
+          @click="snackbar = false" class="px-3"
+          density="comfortable"
+          rounded="lg"
+          text="Close"/>
+      </template>
+    </v-snackbar>
   </v-container>
 </template>
 
@@ -199,6 +210,7 @@
 
   const loading = ref(false)
   const error = ref('')
+  const snackbar = ref(false)
 
   const submitting = ref(false)
   const deleting = ref(false)
@@ -226,6 +238,7 @@
   async function submitCurrentClaim() {
     submitting.value = true
     error.value = ''
+    snackbar.value = true
 
     try {
       const response = await submitClaim(claim.value.id)
