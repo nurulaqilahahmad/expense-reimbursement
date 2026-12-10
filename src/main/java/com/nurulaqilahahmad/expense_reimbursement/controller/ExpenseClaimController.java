@@ -36,11 +36,6 @@ public class ExpenseClaimController {
         return ResponseEntity.ok(expenseClaimService.getClaimById(id));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ExpenseClaimResponse> updateClaim(@PathVariable UUID id, @Valid @RequestBody UpdateExpenseClaimRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(expenseClaimService.updateClaim(id, request, jwt.getSubject()));
-    }
-
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteClaim(@PathVariable UUID id) {
         expenseClaimService.deleteClaim(id);
@@ -80,6 +75,12 @@ public class ExpenseClaimController {
     @PostMapping("/{id}/revise")
     public ResponseEntity<ExpenseClaimResponse> reviseClaim(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(expenseClaimService.reviseClaim(id, jwt.getSubject()));
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PutMapping("/{id}")
+    public ResponseEntity<ExpenseClaimResponse> updateClaim(@PathVariable UUID id, @Valid @RequestBody UpdateExpenseClaimRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(expenseClaimService.updateClaim(id, request, jwt.getSubject()));
     }
 
     // ===============================================================================================================

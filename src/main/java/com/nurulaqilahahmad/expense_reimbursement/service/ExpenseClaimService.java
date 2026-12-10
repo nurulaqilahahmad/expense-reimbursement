@@ -1,6 +1,7 @@
 package com.nurulaqilahahmad.expense_reimbursement.service;
 
 import com.nurulaqilahahmad.expense_reimbursement.dto.request.CreateExpenseClaimRequest;
+import com.nurulaqilahahmad.expense_reimbursement.dto.request.ExpenseItemRequest;
 import com.nurulaqilahahmad.expense_reimbursement.dto.request.RejectExpenseClaimRequest;
 import com.nurulaqilahahmad.expense_reimbursement.dto.request.UpdateExpenseClaimRequest;
 import com.nurulaqilahahmad.expense_reimbursement.dto.response.ExpenseClaimResponse;
@@ -61,6 +62,23 @@ public class ExpenseClaimService {
 
         existingClaim.setTitle(request.getTitle());
         existingClaim.setDescription(request.getDescription());
+
+        existingClaim.getItems().clear();   // old expense items will be deleted as orphans when Hibernate persists the updated claim
+
+        BigDecimal totalAmount = BigDecimal.ZERO;
+
+        for (ExpenseItemRequest itemRequest : request.getItems()) {
+            ExpenseItem item = new ExpenseItem();
+            item.setDescription(itemRequest.getDescription());
+            item.setAmount(itemRequest.getAmount());
+            item.setExpenseDate(itemRequest.getExpenseDate());
+            item.setCategory(itemRequest.getCategory());
+            item.setClaim(existingClaim);
+            existingClaim.getItems().add(item);
+            totalAmount = totalAmount.add(item.getAmount());
+        }
+
+        existingClaim.setTotalAmount(totalAmount);
 
         ExpenseClaim savedExistingClaim = expenseClaimRepository.save(existingClaim);
 
