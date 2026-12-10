@@ -9,6 +9,38 @@ const router = createRouter({
       name: 'home',
       component: () => import('@/App.vue'),
     },
+    {
+      path: '/claims',
+      name: 'claims',
+      component: () =>
+        import(
+          '@/views/employee/ClaimsView.vue'
+        ),
+    },
+    {
+      path: '/claim/new',
+      name: 'create-claim',
+      component: () =>
+        import(
+          '@/views/employee/CreateClaimView.vue'
+        ),
+    },
+    {
+      path: '/claims/:id',
+      name: 'claim-detail',
+      component: () =>
+        import(
+          '@/views/employee/ClaimDetailView.vue'
+        ),
+    },
+    {
+      path: '/claims/:id/edit',
+      name: 'edit-claim',
+      component: () =>
+        import(
+          '@/views/employee/EditClaimView.vue'
+        ),
+    },
   ],
 })
 
