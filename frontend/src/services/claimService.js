@@ -53,3 +53,17 @@ export function rejectClaim(id, reason) {
     }
   )
 }
+
+// FINANCE endpoints
+
+export function getApprovedClaims() {
+  return api.get(`${claimApi}/approved`)
+}
+
+export function getApprovedClaim(id) {
+  return api.get(`${claimApi}/approved/${id}`)
+}
+
+export function markClaimAsPaid(id) {
+  return api.post(`${claimApi}/${id}/pay`)
+}

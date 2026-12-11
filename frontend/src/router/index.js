@@ -57,6 +57,22 @@ const router = createRouter({
           '@/views/manager/ReviewClaimView.vue'
         ),
     },
+    {
+      path: '/approved-claims',
+      name: 'approved-claims',
+      component: () =>
+        import(
+          '@/views/finance/ApprovedClaimsView.vue'
+        ),
+    },
+    {
+      path: '/finance/claim/:id',
+      name: 'claim-detail',
+      component: () =>
+        import(
+          '@/views/finance/ClaimDetailView.vue'
+        ),
+    },
   ],
 })
 

@@ -127,4 +127,10 @@ public class ExpenseClaimController {
     public ResponseEntity<List<ExpenseClaimResponse>> getApprovedClaims() {
         return ResponseEntity.ok(expenseClaimService.getApprovedClaims());
     }
+
+    @PreAuthorize("hasRole('FINANCE')")
+    @GetMapping("/approved/{id}")
+    public ResponseEntity<ExpenseClaimResponse> getApprovedClaim(@PathVariable UUID id) {
+        return ResponseEntity.ok(expenseClaimService.getApprovedClaimById(id));
+    }
 }

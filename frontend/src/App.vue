@@ -20,6 +20,8 @@
         <v-list-item v-if="employee" prepend-icon="mdi-view-dashboard" title="My Claims" @click="goToMyClaims"></v-list-item>
         <!-- MANAGER -->
         <v-list-item v-if="manager" prepend-icon="mdi-view-dashboard" title="Pending Claims" @click="goToPendingClaims"></v-list-item>
+        <!-- FINANCE -->
+        <v-list-item v-if="finance" prepend-icon="mdi-view-dashboard" title="Approved Claims" @click="goToApprovedClaims"></v-list-item>
       </v-list>
 
       <template v-slot:append>
@@ -54,6 +56,7 @@
 
   const employee = keycloak.hasResourceRole('EMPLOYEE', 'expense-reimbursement-api')
   const manager = keycloak.hasResourceRole('MANAGER', 'expense-reimbursement-api')
+  const finance = keycloak.hasResourceRole('FINANCE', 'expense-reimbursement-api')
 
   watch(group, () => {
     drawer.value = false
@@ -65,6 +68,10 @@
 
   function goToPendingClaims() {
     router.push('/pending-claims')
+  }
+
+  function goToApprovedClaims() {
+    router.push('/approved-claims')
   }
 
   function logout() {
