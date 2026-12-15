@@ -12,7 +12,6 @@ keycloak
     pkceMethod: 'S256', // pkceMethod - Method for Proof Key Code Exchange, S256 - SHA256 based PKCE method
   })
   .then((authenticated) => {
-
     if (!authenticated) {
       keycloak.login()
       return
