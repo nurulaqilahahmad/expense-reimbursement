@@ -36,17 +36,6 @@ public class ExpenseClaimController {
         return ResponseEntity.ok(expenseClaimService.getClaimById(id));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity<ExpenseClaimResponse> updateClaim(@PathVariable UUID id, @Valid @RequestBody UpdateExpenseClaimRequest request, @AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(expenseClaimService.updateClaim(id, request, jwt.getSubject()));
-    }
-
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteClaim(@PathVariable UUID id) {
-        expenseClaimService.deleteClaim(id);
-        return ResponseEntity.noContent().build();
-    }
-
     // ===============================================================================================================
     // EMPLOYEE endpoints
     // ===============================================================================================================
@@ -82,6 +71,19 @@ public class ExpenseClaimController {
         return ResponseEntity.ok(expenseClaimService.reviseClaim(id, jwt.getSubject()));
     }
 
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @PutMapping("/{id}")
+    public ResponseEntity<ExpenseClaimResponse> updateClaim(@PathVariable UUID id, @Valid @RequestBody UpdateExpenseClaimRequest request, @AuthenticationPrincipal Jwt jwt) {
+        return ResponseEntity.ok(expenseClaimService.updateClaim(id, request, jwt.getSubject()));
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteClaim(@PathVariable UUID id) {
+        expenseClaimService.deleteClaim(id);
+        return ResponseEntity.noContent().build();
+    }
+
     // ===============================================================================================================
     // MANAGER endpoints
     // ===============================================================================================================
@@ -104,6 +106,12 @@ public class ExpenseClaimController {
         return ResponseEntity.ok(expenseClaimService.getPendingClaims());
     }
 
+    @PreAuthorize("hasRole('MANAGER')")
+    @GetMapping("/pending/{id}")
+    public ResponseEntity<ExpenseClaimResponse> getPendingClaim(@PathVariable UUID id) {
+        return ResponseEntity.ok(expenseClaimService.getPendingClaimById(id));
+    }
+
     // ===============================================================================================================
     // FINANCE endpoints
     // ===============================================================================================================
@@ -118,5 +126,11 @@ public class ExpenseClaimController {
     @GetMapping("/approved")
     public ResponseEntity<List<ExpenseClaimResponse>> getApprovedClaims() {
         return ResponseEntity.ok(expenseClaimService.getApprovedClaims());
+    }
+
+    @PreAuthorize("hasRole('FINANCE')")
+    @GetMapping("/approved/{id}")
+    public ResponseEntity<ExpenseClaimResponse> getApprovedClaim(@PathVariable UUID id) {
+        return ResponseEntity.ok(expenseClaimService.getApprovedClaimById(id));
     }
 }

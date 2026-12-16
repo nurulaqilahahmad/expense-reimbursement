@@ -15,7 +15,7 @@ public class ExpenseClaimResponse {
     private LocalDateTime submissionDate;
     private EnumExpenseClaimStatus status;
     private UUID employeeId;
-    private String employeeUsername;
+    private String employeeFullname;
     private BigDecimal totalAmount;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
@@ -73,12 +73,12 @@ public class ExpenseClaimResponse {
         return employeeId;
     }
 
-    public void setEmployeeUsername(String employeeUsername) {
-        this.employeeUsername = employeeUsername;
+    public void setEmployeeFullname(String employeeFullname) {
+        this.employeeFullname = employeeFullname;
     }
 
-    public String getEmployeeUsername() {
-        return employeeUsername;
+    public String getEmployeeFullname() {
+        return employeeFullname;
     }
 
     public BigDecimal getTotalAmount() {

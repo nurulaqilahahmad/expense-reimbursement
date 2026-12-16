@@ -6,28 +6,14 @@
         <p class="text-medium-emphasis">View and manage your expense claims</p>
       </div>
 
-      <v-btn
-        color="primary"
-        prepend-icon="mdi-plus"
-        @click="goToCreateClaim"
-      >
-        New Claim
+      <v-btn color="primary" prepend-icon="mdi-plus" @click="goToCreateClaim">
+        Create
       </v-btn>
     </div>
 
-    <v-progress-linear
-      v-if="loading"
-      indeterminate
-      color="primary"
-      class="mb-4"
-    />
+    <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-4"/>
 
-    <v-alert
-      v-if="error"
-      type="error"
-      variant="tonal"
-      class="mb-4"
-    >
+    <v-alert v-if="error" type="error" variant="tonal" class="mb-4">
       {{ error }}
     </v-alert>
 
@@ -45,19 +31,13 @@
           </thead>
 
           <tbody>
-            <tr
-              v-for="claim in claims"
-              :key="claim.id"
-            >
+            <tr v-for="claim in claims" :key="claim.id">
               <td>
                 {{ claim.title }}
               </td>
 
               <td>
-                <v-chip
-                  :color="getStatusColor(claim.status)"
-                  size="small"
-                >
+                <v-chip :color="getStatusColor(claim.status)" size="small">
                   {{ claim.status }}
                 </v-chip>
               </td>
@@ -71,21 +51,14 @@
               </td>
 
               <td class="text-right">
-                <v-btn
-                  variant="text"
-                  size="small"
-                  @click="viewClaim(claim.id)"
-                >
+                <v-btn variant="text" size="small" @click="viewClaim(claim.id)">
                   View
                 </v-btn>
               </td>
             </tr>
 
             <tr v-if="claims.length === 0">
-              <td
-                colspan="5"
-                class="text-center py-8 text-medium-emphasis"
-              >
+              <td colspan="5" class="text-center py-8 text-medium-emphasis">
                 No claims found
               </td>
             </tr>
@@ -97,81 +70,81 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
+  import { onMounted, ref } from 'vue'
+  import { useRouter } from 'vue-router'
 
-import { getMyClaims } from '@/services/claimService'
+  import { getMyClaims } from '@/services/claimService'
 
-const router = useRouter()
+  const router = useRouter()
 
-const claims = ref([])
-const loading = ref(false)
-const error = ref('')
+  const claims = ref([])
+  const loading = ref(false)
+  const error = ref('')
 
-async function loadClaims() {
-  loading.value = true
-  error.value = ''
+  async function loadClaims() {
+    loading.value = true
+    error.value = ''
 
-  try {
-    const response = await getMyClaims()
-    claims.value = response.data
-  } catch (err) {
-    console.error(err)
-
-    error.value =
-      'Unable to load your claims'
-  } finally {
-    loading.value = false
-  }
-}
-
-function goToCreateClaim() {
-  router.push('/claims/new')
-}
-
-function viewClaim(id) {
-  router.push(`/claims/${id}`)
-}
-
-function formatAmount(amount) {
-  if (amount == null) {
-    return '0.00'
+    try {
+      const response = await getMyClaims()
+      claims.value = response.data
+    }
+    catch (err) {
+      console.error(err)
+      error.value = 'Unable to load your claims'
+    }
+    finally {
+      loading.value = false
+    }
   }
 
-  return Number(amount).toFixed(2)
-}
-
-function formatDate(date) {
-  if (!date) {
-    return '-'
+  function goToCreateClaim() {
+    router.push('/claim/new')
   }
 
-  return new Date(date).toLocaleDateString()
-}
-
-function getStatusColor(status) {
-  switch (status) {
-    case 'DRAFT':
-      return 'grey'
-
-    case 'SUBMITTED':
-      return 'blue'
-
-    case 'APPROVED':
-      return 'green'
-
-    case 'REJECTED':
-      return 'red'
-
-    case 'PAID':
-      return 'teal'
-
-    default:
-      return 'grey'
+  function viewClaim(id) {
+    router.push(`/claims/${id}`)
   }
-}
 
-onMounted(() => {
-  loadClaims()
-})
+  function formatAmount(amount) {
+    if (amount == null) {
+      return '0.00'
+    }
+
+    return Number(amount).toFixed(2)
+  }
+
+  function formatDate(date) {
+    if (!date) {
+      return '-'
+    }
+
+    return new Date(date).toLocaleDateString()
+  }
+
+  function getStatusColor(status) {
+    switch (status) {
+      case 'DRAFT':
+        return 'grey'
+
+      case 'SUBMITTED':
+        return 'blue'
+
+      case 'APPROVED':
+        return 'green'
+
+      case 'REJECTED':
+        return 'red'
+
+      case 'PAID':
+        return 'teal'
+
+      default:
+        return 'grey'
+    }
+  }
+
+  onMounted(() => {
+    loadClaims()
+  })
 </script>

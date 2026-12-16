@@ -1,6 +1,7 @@
 package com.nurulaqilahahmad.expense_reimbursement.service;
 
 import com.nurulaqilahahmad.expense_reimbursement.dto.request.CreateExpenseClaimRequest;
+import com.nurulaqilahahmad.expense_reimbursement.dto.request.ExpenseItemRequest;
 import com.nurulaqilahahmad.expense_reimbursement.dto.request.RejectExpenseClaimRequest;
 import com.nurulaqilahahmad.expense_reimbursement.dto.request.UpdateExpenseClaimRequest;
 import com.nurulaqilahahmad.expense_reimbursement.dto.response.ExpenseClaimResponse;
@@ -62,6 +63,23 @@ public class ExpenseClaimService {
         existingClaim.setTitle(request.getTitle());
         existingClaim.setDescription(request.getDescription());
 
+        existingClaim.getItems().clear();   // old expense items will be deleted as orphans when Hibernate persists the updated claim
+
+        BigDecimal totalAmount = BigDecimal.ZERO;
+
+        for (ExpenseItemRequest itemRequest : request.getItems()) {
+            ExpenseItem item = new ExpenseItem();
+            item.setDescription(itemRequest.getDescription());
+            item.setAmount(itemRequest.getAmount());
+            item.setExpenseDate(itemRequest.getExpenseDate());
+            item.setCategory(itemRequest.getCategory());
+            item.setClaim(existingClaim);
+            existingClaim.getItems().add(item);
+            totalAmount = totalAmount.add(item.getAmount());
+        }
+
+        existingClaim.setTotalAmount(totalAmount);
+
         ExpenseClaim savedExistingClaim = expenseClaimRepository.save(existingClaim);
 
         return ExpenseClaimMapper.toResponse(savedExistingClaim);
@@ -118,6 +136,24 @@ public class ExpenseClaimService {
     // MANAGER services
     // ===============================================================================================================
 
+    public List<ExpenseClaimResponse> getPendingClaims() {
+        return expenseClaimRepository.findByStatus(EnumExpenseClaimStatus.SUBMITTED)
+                .stream()
+                .map(ExpenseClaimMapper::toResponse)
+                .toList();
+    }
+
+    public ExpenseClaimResponse getPendingClaimById(UUID id) {
+
+        ExpenseClaim claim = expenseClaimRepository.findById(id).orElseThrow(() ->new ExpenseClaimNotFoundException(id));
+
+        if (claim.getStatus() != EnumExpenseClaimStatus.SUBMITTED) {
+            throw new InvalidExpenseClaimStateException("Claim is not pending review");
+        }
+
+        return ExpenseClaimMapper.toResponse(claim);
+    }
+
     public ExpenseClaimResponse approveClaim(UUID id) {
 
         ExpenseClaim claim = findClaimById(id);
@@ -154,6 +190,24 @@ public class ExpenseClaimService {
     // ===============================================================================================================
     // FINANCE services
     // ===============================================================================================================
+
+    public List<ExpenseClaimResponse> getApprovedClaims() {
+        return expenseClaimRepository.findByStatus(EnumExpenseClaimStatus.APPROVED)
+                .stream()
+                .map(ExpenseClaimMapper::toResponse)
+                .toList();
+    }
+
+    public ExpenseClaimResponse getApprovedClaimById(UUID id) {
+
+        ExpenseClaim claim = expenseClaimRepository.findById(id).orElseThrow(() ->new ExpenseClaimNotFoundException(id));
+
+        if (claim.getStatus() != EnumExpenseClaimStatus.APPROVED) {
+            throw new InvalidExpenseClaimStateException("Claim is not approved");
+        }
+
+        return ExpenseClaimMapper.toResponse(claim);
+    }
 
     public ExpenseClaimResponse markClaimAsPaid(UUID id) {
 
@@ -218,19 +272,5 @@ public class ExpenseClaimService {
                         .orElseThrow(() -> new ExpenseClaimNotFoundException(id));
 
         return ExpenseClaimMapper.toResponse(claim);
-    }
-
-    public List<ExpenseClaimResponse> getPendingClaims() {
-        return expenseClaimRepository.findByStatus(EnumExpenseClaimStatus.SUBMITTED)
-                .stream()
-                .map(ExpenseClaimMapper::toResponse)
-                .toList();
-    }
-
-    public List<ExpenseClaimResponse> getApprovedClaims() {
-        return expenseClaimRepository.findByStatus(EnumExpenseClaimStatus.APPROVED)
-                .stream()
-                .map(ExpenseClaimMapper::toResponse)
-                .toList();
     }
 }
