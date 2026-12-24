@@ -54,6 +54,7 @@ public class ExpenseClaim {
             cascade = CascadeType.ALL,
             orphanRemoval = true
     )
+    @OrderBy("expenseDate, id")     // Keeps the order stable after items are edited
     @NotEmpty
     @Valid
     private List<ExpenseItem> items = new ArrayList<>();

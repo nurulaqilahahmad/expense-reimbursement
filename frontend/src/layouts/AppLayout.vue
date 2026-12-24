@@ -80,7 +80,7 @@
 </template>
 
 <script setup>
-  import { computed, ref, } from 'vue'
+  import { ref } from 'vue'
   import { useAuthStore } from '@/stores/auth'
   import { useTheme } from 'vuetify'
 

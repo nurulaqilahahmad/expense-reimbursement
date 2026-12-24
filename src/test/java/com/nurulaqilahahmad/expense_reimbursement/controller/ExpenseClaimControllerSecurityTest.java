@@ -2,6 +2,7 @@ package com.nurulaqilahahmad.expense_reimbursement.controller;
 
 import com.nurulaqilahahmad.expense_reimbursement.config.SecurityConfig;
 import com.nurulaqilahahmad.expense_reimbursement.dto.response.ExpenseClaimResponse;
+import com.nurulaqilahahmad.expense_reimbursement.service.AppUserService;
 import com.nurulaqilahahmad.expense_reimbursement.service.ExpenseClaimService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +18,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,6 +31,9 @@ class ExpenseClaimControllerSecurityTest {
 
     @MockitoBean
     private ExpenseClaimService expenseClaimService;
+
+    @MockitoBean
+    private AppUserService appUserService;
 
     @Test
     void submitClaim_whenEmployee_shouldReturnOk() throws Exception {
@@ -141,5 +146,23 @@ class ExpenseClaimControllerSecurityTest {
                                 )
                 )
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void readAnyClaim_whenEmployee_shouldReturnForbidden() throws Exception {
+        var employee = jwt().authorities(new SimpleGrantedAuthority("ROLE_EMPLOYEE"));
+
+        mockMvc.perform(get("/api/claims").with(employee)).andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/claims/{id}", UUID.randomUUID()).with(employee)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void readAnyClaim_whenManagerOrFinance_shouldReturnOk() throws Exception {
+        for (String role : new String[]{"ROLE_MANAGER", "ROLE_FINANCE"}) {
+            var reviewer = jwt().authorities(new SimpleGrantedAuthority(role));
+
+            mockMvc.perform(get("/api/claims").with(reviewer)).andExpect(status().isOk());
+            mockMvc.perform(get("/api/claims/{id}", UUID.randomUUID()).with(reviewer)).andExpect(status().isOk());
+        }
     }
 }

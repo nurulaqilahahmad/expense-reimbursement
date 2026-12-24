@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -33,13 +34,17 @@ class ExpenseClaimServiceTest {
     @Mock
     private AppUserService appUserService;
 
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+
     private ExpenseClaimService expenseClaimService;
 
     @BeforeEach
     void setUp() {
         expenseClaimService = new ExpenseClaimService(
                 expenseClaimRepository,
-                appUserService
+                appUserService,
+                eventPublisher
         );
     }
 

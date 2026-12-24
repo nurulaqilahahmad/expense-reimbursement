@@ -128,6 +128,14 @@
                     required
                   />
                 </v-col>
+
+                <v-col cols="12">
+                  <ReceiptField
+                    v-model:receipts="item.receipts"
+                    v-model:new-files="item.newFiles"
+                    :disabled="saving"
+                  />
+                </v-col>
               </v-row>
             </v-card-text>
           </v-card>
@@ -166,7 +174,9 @@
 <script setup>
   import { onMounted, computed, reactive, ref, } from 'vue'
   import { useRoute, useRouter, } from 'vue-router'
-  import { getMyClaim, updateClaim, } from '@/services/claimService'
+  import ReceiptField from '@/components/ReceiptField.vue'
+  import { saveClaimForm } from '@/services/claimFormService'
+  import { getMyClaim } from '@/services/claimService'
 
   const route = useRoute()
   const router = useRouter()
@@ -243,6 +253,8 @@
         amount: item.amount,
         expenseDate: item.expenseDate,
         category: item.category,
+        receipts: item.receipts,
+        newFiles: [],
       }))
     }
     catch (err) {
@@ -262,6 +274,8 @@
       amount: '',
       expenseDate: '',
       category: null,
+      receipts: [],
+      newFiles: [],
     })
   }
 
@@ -286,20 +300,13 @@
     saving.value = true
 
     try {
-      const payload = {
-        title: claim.title.trim(),
+      const failures = await saveClaimForm(claim)
 
-        description: claim.description?.trim() || null,
-
-        items: claim.items.map(item => ({
-          description: item.description.trim(),
-          amount: Number(item.amount),
-          expenseDate: item.expenseDate,
-          category: item.category,
-        })),
+      if (failures.length > 0) {
+        error.value = `The claim was saved, but some receipts were not updated. ${failures.join('; ')}. Save again to retry, or remove those files.`
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
       }
-
-      const response = await updateClaim(claim.id, payload)
 
       router.push(`/claims/${claim.id}`)
     }

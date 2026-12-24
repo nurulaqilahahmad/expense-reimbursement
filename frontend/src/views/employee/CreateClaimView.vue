@@ -128,6 +128,14 @@
                     required
                   />
                 </v-col>
+
+                <v-col cols="12">
+                  <ReceiptField
+                    v-model:receipts="item.receipts"
+                    v-model:new-files="item.newFiles"
+                    :disabled="saving"
+                  />
+                </v-col>
               </v-row>
             </v-card-text>
           </v-card>
@@ -167,7 +175,8 @@
   import { computed, reactive, ref } from 'vue'
   import { useRouter } from 'vue-router'
 
-  import { createClaim } from '@/services/claimService'
+  import ReceiptField from '@/components/ReceiptField.vue'
+  import { saveClaimForm } from '@/services/claimFormService'
 
   const router = useRouter()
 
@@ -185,6 +194,7 @@
   ]
 
   const claim = reactive({
+    id: null,
     title: '',
     description: '',
     items: [],
@@ -219,10 +229,13 @@
   function addItem() {
     claim.items.push({
       key: crypto.randomUUID(),
+      id: null,
       description: '',
       amount: '',
       expenseDate: '',
       category: null,
+      receipts: [],
+      newFiles: [],
     })
   }
 
@@ -251,23 +264,15 @@
     saving.value = true
 
     try {
-      const payload = {
-        title: claim.title.trim(),
+      const failures = await saveClaimForm(claim)
 
-        description:
-          claim.description?.trim() || null,
-
-        items: claim.items.map(item => ({
-          description: item.description.trim(),
-          amount: Number(item.amount),
-          expenseDate: item.expenseDate,
-          category: item.category,
-        })),
+      if (failures.length > 0) {
+        error.value = `The claim was saved, but some receipts were not updated. ${failures.join('; ')}. Save again to retry, or remove those files.`
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+        return
       }
 
-      const response = await createClaim(payload)
-
-      router.push(`/claims/${response.data.id}`)
+      router.push(`/claims/${claim.id}`)
     }
     catch (err) {
       console.error(err)

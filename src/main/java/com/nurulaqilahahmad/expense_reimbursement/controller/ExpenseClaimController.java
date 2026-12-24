@@ -26,11 +26,14 @@ public class ExpenseClaimController {
         this.expenseClaimService = expenseClaimService;
     }
 
+    // Employees read their own claims through the /claims-by-employee endpoints
+    @PreAuthorize("hasAnyRole('MANAGER', 'FINANCE')")
     @GetMapping
     public ResponseEntity<List<ExpenseClaimResponse>> getAllClaims() {
         return ResponseEntity.ok(expenseClaimService.getAllClaims());
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'FINANCE')")
     @GetMapping("/{id}")
     public ResponseEntity<ExpenseClaimResponse> getClaimById(@PathVariable UUID id) {
         return ResponseEntity.ok(expenseClaimService.getClaimById(id));
@@ -79,8 +82,8 @@ public class ExpenseClaimController {
 
     @PreAuthorize("hasRole('EMPLOYEE')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteClaim(@PathVariable UUID id) {
-        expenseClaimService.deleteClaim(id);
+    public ResponseEntity<Void> deleteClaim(@PathVariable UUID id, @AuthenticationPrincipal Jwt jwt) {
+        expenseClaimService.deleteClaim(id, jwt.getSubject());
         return ResponseEntity.noContent().build();
     }
 
