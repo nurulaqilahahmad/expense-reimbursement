@@ -4,6 +4,7 @@ import com.nurulaqilahahmad.expense_reimbursement.dto.request.CreateExpenseClaim
 import com.nurulaqilahahmad.expense_reimbursement.dto.request.ExpenseItemRequest;
 import com.nurulaqilahahmad.expense_reimbursement.dto.response.ExpenseClaimResponse;
 import com.nurulaqilahahmad.expense_reimbursement.dto.response.ExpenseItemResponse;
+import com.nurulaqilahahmad.expense_reimbursement.dto.response.ReceiptResponse;
 import com.nurulaqilahahmad.expense_reimbursement.entity.ExpenseClaim;
 import com.nurulaqilahahmad.expense_reimbursement.entity.ExpenseItem;
 
@@ -84,6 +85,7 @@ public class ExpenseClaimMapper {
         response.setAmount(item.getAmount());
         response.setExpenseDate(item.getExpenseDate());
         response.setCategory(item.getCategory());
+        response.setReceipts(item.getReceipts().stream().map(ReceiptResponse::from).toList());
 
         return response;
     }

@@ -1,16 +1,19 @@
 package com.nurulaqilahahmad.expense_reimbursement.exception;
 
 import com.nurulaqilahahmad.expense_reimbursement.dto.response.ApiErrorResponse;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -38,6 +41,33 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
                 .body(response);
+    }
+
+    @ExceptionHandler(ReceiptNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleReceiptNotFound(ReceiptNotFoundException ex) {
+        return errorResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidRequest(InvalidRequestException ex) {
+        return errorResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex) {
+        return errorResponse(HttpStatus.valueOf(413), "The file is too large");
+    }
+
+    @ExceptionHandler(StorageException.class)
+    public ResponseEntity<ApiErrorResponse> handleStorageFailure(StorageException ex) {
+        log.error("File storage request failed", ex);
+        return errorResponse(HttpStatus.BAD_GATEWAY, "File storage is currently unavailable");
+    }
+
+    private ResponseEntity<ApiErrorResponse> errorResponse(HttpStatus status, String message) {
+        return ResponseEntity.status(status).body(
+                new ApiErrorResponse(LocalDateTime.now(), status.value(), status.getReasonPhrase(), message)
+        );
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

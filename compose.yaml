@@ -1,0 +1,43 @@
+services:
+  server:
+    build:
+      context: .
+    ports:
+      - 8080:8080
+    environment:
+      # These override application.properties inside the container only.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/expense_reimbursement
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-postgres}
+      # Keycloak runs outside Compose, on the host's port 8081. Signing keys are fetched through
+      # host.docker.internal, while the expected token issuer stays http://localhost:8081/...
+      # because that is the address the browser logs in through.
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://host.docker.internal:8081/realms/expense-reimbursement/protocol/openid-connect/certs
+      # No value here: passed through from your shell or a .env file when set there.
+      STORAGE_BUCKET:
+      STORAGE_REGION:
+      STORAGE_ENDPOINT:
+      AWS_ACCESS_KEY_ID:
+      AWS_SECRET_ACCESS_KEY:
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: expense_reimbursement
+      # Only applied when the db-data volume is first created.
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres -d expense_reimbursement"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - 127.0.0.1:5433:5432
+
+volumes:
+  db-data:

@@ -110,6 +110,7 @@
                 <th>Description</th>
                 <th>Category</th>
                 <th>Date</th>
+                <th>Receipts</th>
                 <th class="text-right">Amount</th>
               </tr>
             </thead>
@@ -127,6 +128,8 @@
                 <td>
                   {{ formatDate(item.expenseDate) }}
                 </td>
+
+                <td><ReceiptList :receipts="item.receipts" /></td>
 
                 <td class="text-right">
                   RM {{ formatAmount(item.amount) }}
@@ -201,6 +204,7 @@
 <script setup>
   import { onMounted, ref, } from 'vue'
   import { useRoute, useRouter, } from 'vue-router'
+  import ReceiptList from '@/components/ReceiptList.vue'
   import { getMyClaim, reviseClaim, submitClaim, deleteClaim, } from '@/services/claimService'
 
   const route = useRoute()

@@ -262,6 +262,8 @@ class ExpenseClaimRepositoryTest {
         employee.setIdentityProviderId("keycloak-employee-" + UUID.randomUUID());
         employee.setUsername("employee-" + UUID.randomUUID());
         employee.setEmail(UUID.randomUUID() + "@example.com");
+        employee.setFirstName("Test");
+        employee.setLastName("Employee");
         employee.setRole(EnumUserRole.EMPLOYEE);
 
         return appUserRepository.saveAndFlush(employee);

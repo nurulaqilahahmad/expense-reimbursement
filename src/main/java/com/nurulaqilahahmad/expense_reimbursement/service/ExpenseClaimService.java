@@ -8,16 +8,25 @@ import com.nurulaqilahahmad.expense_reimbursement.dto.response.ExpenseClaimRespo
 import com.nurulaqilahahmad.expense_reimbursement.entity.AppUser;
 import com.nurulaqilahahmad.expense_reimbursement.entity.EnumExpenseClaimStatus;
 import com.nurulaqilahahmad.expense_reimbursement.entity.ExpenseItem;
+import com.nurulaqilahahmad.expense_reimbursement.entity.Receipt;
+import com.nurulaqilahahmad.expense_reimbursement.event.ReceiptFilesRemovedEvent;
 import com.nurulaqilahahmad.expense_reimbursement.exception.ExpenseClaimNotFoundException;
 import com.nurulaqilahahmad.expense_reimbursement.entity.ExpenseClaim;
 import com.nurulaqilahahmad.expense_reimbursement.exception.InvalidExpenseClaimStateException;
+import com.nurulaqilahahmad.expense_reimbursement.exception.InvalidRequestException;
 import com.nurulaqilahahmad.expense_reimbursement.mapper.ExpenseClaimMapper;
 import com.nurulaqilahahmad.expense_reimbursement.repository.ExpenseClaimRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -25,10 +34,16 @@ public class ExpenseClaimService {
 
     private final ExpenseClaimRepository expenseClaimRepository;
     private final AppUserService appUserService;
+    private final ApplicationEventPublisher eventPublisher;
 
-    public ExpenseClaimService(ExpenseClaimRepository expenseClaimRepository, AppUserService appUserService) {
+    public ExpenseClaimService(
+            ExpenseClaimRepository expenseClaimRepository,
+            AppUserService appUserService,
+            ApplicationEventPublisher eventPublisher
+    ) {
         this.expenseClaimRepository = expenseClaimRepository;
         this.appUserService = appUserService;
+        this.eventPublisher = eventPublisher;
     }
 
     // ===============================================================================================================
@@ -53,6 +68,7 @@ public class ExpenseClaimService {
         return ExpenseClaimMapper.toResponse(savedClaim);
     }
 
+    @Transactional
     public ExpenseClaimResponse updateClaim(UUID id, UpdateExpenseClaimRequest request, String identityProviderId) {
         ExpenseClaim existingClaim = findClaimByEmployee_Id(id, identityProviderId);
 
@@ -63,24 +79,41 @@ public class ExpenseClaimService {
         existingClaim.setTitle(request.getTitle());
         existingClaim.setDescription(request.getDescription());
 
-        existingClaim.getItems().clear();   // old expense items will be deleted as orphans when Hibernate persists the updated claim
+        // Items are matched by ID so that an edited item keeps its receipts
+        Map<UUID, ExpenseItem> remainingItems = new HashMap<>();
+        existingClaim.getItems().forEach(item -> remainingItems.put(item.getId(), item));
 
+        List<ExpenseItem> newItems = new ArrayList<>();
         BigDecimal totalAmount = BigDecimal.ZERO;
 
         for (ExpenseItemRequest itemRequest : request.getItems()) {
-            ExpenseItem item = new ExpenseItem();
+            ExpenseItem item;
+
+            if (itemRequest.getId() == null) {
+                item = new ExpenseItem();
+                item.setClaim(existingClaim);
+                newItems.add(item);
+            } else {
+                item = remainingItems.remove(itemRequest.getId());
+                if (item == null) {
+                    throw new InvalidRequestException("Expense item is duplicated or does not belong to this claim: " + itemRequest.getId());
+                }
+            }
+
             item.setDescription(itemRequest.getDescription());
             item.setAmount(itemRequest.getAmount());
             item.setExpenseDate(itemRequest.getExpenseDate());
             item.setCategory(itemRequest.getCategory());
-            item.setClaim(existingClaim);
-            existingClaim.getItems().add(item);
             totalAmount = totalAmount.add(item.getAmount());
         }
 
+        // Items missing from the request were removed by the employee; Hibernate deletes them as orphans
+        publishReceiptFilesRemoved(remainingItems.values());
+        existingClaim.getItems().removeAll(remainingItems.values());
+        existingClaim.getItems().addAll(newItems);
         existingClaim.setTotalAmount(totalAmount);
 
-        ExpenseClaim savedExistingClaim = expenseClaimRepository.save(existingClaim);
+        ExpenseClaim savedExistingClaim = expenseClaimRepository.saveAndFlush(existingClaim);
 
         return ExpenseClaimMapper.toResponse(savedExistingClaim);
     }
@@ -122,13 +155,15 @@ public class ExpenseClaimService {
         return ExpenseClaimMapper.toResponse(savedClaim);
     }
 
-    public void deleteClaim(UUID id) {
-        ExpenseClaim claim = findClaimById(id);
+    @Transactional
+    public void deleteClaim(UUID id, String identityProviderId) {
+        ExpenseClaim claim = findClaimByEmployee_Id(id, identityProviderId);
         // not expenseClaimRepository.deleteById(id); bcs to control what happens if the claim doesn't exist or draft
         if (claim.getStatus() != EnumExpenseClaimStatus.DRAFT) {
             throw new InvalidExpenseClaimStateException("Only DRAFT claims can be deleted");
         }
 
+        publishReceiptFilesRemoved(claim.getItems());
         expenseClaimRepository.delete(claim);
     }
 
@@ -258,6 +293,17 @@ public class ExpenseClaimService {
                 .orElseThrow(() ->
                         new ExpenseClaimNotFoundException(id)
                 );
+    }
+
+    private void publishReceiptFilesRemoved(Collection<ExpenseItem> items) {
+        List<String> objectKeys = items.stream()
+                .flatMap(item -> item.getReceipts().stream())
+                .map(Receipt::getObjectKey)
+                .toList();
+
+        if (!objectKeys.isEmpty()) {
+            eventPublisher.publishEvent(new ReceiptFilesRemovedEvent(objectKeys));
+        }
     }
 
     public ExpenseClaimResponse getClaimById(UUID id) {
