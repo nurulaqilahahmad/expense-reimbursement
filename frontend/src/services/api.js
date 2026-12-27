@@ -2,7 +2,7 @@ import axios from 'axios'
 import keycloak from '@/plugins/keycloak'
 
 const api = axios.create({
-  baseURL: 'http://localhost:8080/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
 })
 
 api.interceptors.request.use(
