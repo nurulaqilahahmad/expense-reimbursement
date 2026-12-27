@@ -1,3 +1,4 @@
+import { h } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import AppLayout from '@/layouts/AppLayout.vue'
 import keycloak from '@/plugins/keycloak'
@@ -14,8 +15,9 @@ const router = createRouter({
         {
           path: '',
           name: 'home',
+          // Only shown to users without a role: everyone else is sent to their own page
           component: {
-            template: '<div></div>',
+            render: () => h('p', 'Your account has no access yet. Please contact an administrator.'),
           },
         },
         {
@@ -114,7 +116,9 @@ const router = createRouter({
 router.beforeEach((to) => {
   const roles = keycloak.tokenParsed?.resource_access?.['expense-reimbursement-api']?.roles || []
   if (to.path === '/') {
-    return getDefaultRoute(roles)
+    // Returning '/' here would redirect to the same page forever
+    const defaultRoute = getDefaultRoute(roles)
+    return defaultRoute === '/' ? true : defaultRoute
   }
 
   const requiredRoles = to.meta.roles
