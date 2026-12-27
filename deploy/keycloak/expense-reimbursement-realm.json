@@ -1,0 +1,59 @@
+{
+  "realm": "expense-reimbursement",
+  "displayName": "Expense Reimbursement",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(12) and notUsername",
+  "roles": {
+    "client": {
+      "expense-reimbursement-api": [
+        { "name": "EMPLOYEE", "description": "Creates and submits claims" },
+        { "name": "MANAGER", "description": "Approves or rejects claims" },
+        { "name": "FINANCE", "description": "Pays approved claims" },
+        { "name": "ADMIN" }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "expense-reimbursement-api",
+      "name": "Expense Reimbursement API",
+      "description": "Holds the application roles. Nobody logs in through this client.",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "expense-reimbursement-ui",
+      "name": "Expense Reimbursement",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "rootUrl": "https://app.${DOMAIN}",
+      "baseUrl": "/",
+      "redirectUris": ["https://app.${DOMAIN}/*"],
+      "webOrigins": ["https://app.${DOMAIN}"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://app.${DOMAIN}/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "expense-reimbursement-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

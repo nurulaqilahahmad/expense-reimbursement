@@ -4,6 +4,7 @@ import com.nurulaqilahahmad.expense_reimbursement.entity.EnumExpenseCategory;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 public class ExpenseItemResponse {
@@ -13,6 +14,7 @@ public class ExpenseItemResponse {
     private BigDecimal amount;
     private LocalDate expenseDate;
     private EnumExpenseCategory category;
+    private List<ReceiptResponse> receipts;
 
     public UUID getId() {
         return id;
@@ -44,6 +46,14 @@ public class ExpenseItemResponse {
 
     public void setExpenseDate(LocalDate expenseDate) {
         this.expenseDate = expenseDate;
+    }
+
+    public List<ReceiptResponse> getReceipts() {
+        return receipts;
+    }
+
+    public void setReceipts(List<ReceiptResponse> receipts) {
+        this.receipts = receipts;
     }
 
     public EnumExpenseCategory getCategory() {

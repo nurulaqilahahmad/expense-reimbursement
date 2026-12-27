@@ -7,8 +7,12 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 public class ExpenseItemRequest {
+
+    // Set when updating an existing item; null for a new item
+    private UUID id;
 
     @NotBlank
     private String description;
@@ -22,6 +26,14 @@ public class ExpenseItemRequest {
 
     @NotNull
     private EnumExpenseCategory category;
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
 
     public String getDescription() {
         return description;

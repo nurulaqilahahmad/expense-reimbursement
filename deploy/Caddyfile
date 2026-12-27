@@ -1,0 +1,31 @@
+# Caddy gets and renews the HTTPS certificates for these addresses automatically
+
+app.{$DOMAIN} {
+	root * /srv
+	encode
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+
+	# File names in /assets change with every build, so browsers can keep them.
+	# index.html must be checked each time, or users would stay on an old version.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@pages not path /assets/*
+	header @pages Cache-Control no-cache
+
+	# Pages such as /claims exist only inside the app, so they all load index.html
+	try_files {path} /index.html
+	file_server
+}
+
+api.{$DOMAIN} {
+	reverse_proxy server:8080
+}
+
+auth.{$DOMAIN} {
+	reverse_proxy keycloak:8080
+}
