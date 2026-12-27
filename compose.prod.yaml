@@ -1,0 +1,99 @@
+# Runs the whole application on one server. See DEPLOYMENT.md
+# Its values come from .env, based on .env.production.example
+
+# A separate name keeps it apart from the development containers and database in compose.yaml
+name: exburse-prod
+
+services:
+  # The only service reachable from the internet
+  web:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: https://api.${DOMAIN:?}/api
+        VITE_KEYCLOAK_URL: https://auth.${DOMAIN:?}
+    restart: unless-stopped
+    ports:
+      - 80:80
+      - 443:443
+      - 443:443/udp
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Keeps the HTTPS certificates between restarts
+      - caddy-data:/data
+    depends_on:
+      - server
+      - keycloak
+
+  server:
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/expense_reimbursement
+      SPRING_DATASOURCE_USERNAME: expense_reimbursement
+      SPRING_DATASOURCE_PASSWORD: ${APP_DB_PASSWORD:?}
+      # Tokens name the public address as their issuer, but the signing keys are fetched inside Docker
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUERURI: https://auth.${DOMAIN:?}/realms/expense-reimbursement
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWKSETURI: http://keycloak:8080/realms/expense-reimbursement/protocol/openid-connect/certs
+      APP_CORS_ALLOWEDORIGINS: https://app.${DOMAIN:?}
+      STORAGE_BUCKET: ${STORAGE_BUCKET:?}
+      STORAGE_REGION: ${STORAGE_REGION:?}
+      STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:?}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.0
+    command: start --import-realm
+    restart: unless-stopped
+    environment:
+      # One server, so no clustering
+      KC_CACHE: local
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_HOSTNAME: https://auth.${DOMAIN:?}
+      # Caddy handles HTTPS and passes requests on over HTTP inside Docker
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      # Only used to create the first administrator
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      # Fills in the addresses in the realm file, which is imported only if the realm does not exist yet
+      DOMAIN: ${DOMAIN:?}
+    volumes:
+      - ./deploy/keycloak:/opt/keycloak/data/import:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # No ports: only the other containers can reach the database
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      # These passwords are only applied when the db-data volume is first created
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # -h localhost: not ready until the first-time setup has finished
+      test: ["CMD-SHELL", "pg_isready -h localhost -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db-data:
+  caddy-data:
